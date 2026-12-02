@@ -93,7 +93,7 @@ The `rows` array stores province IDs, Bulgarian names, label positions, colors a
 
 ## Current limitations
 
-- Cultural information and province detail pages are not implemented yet.
+- Cultural information and province detail pages are not implemented yet!
 - Surrounding borders use a lower-resolution dataset than Bulgaria's province geometry.
 - The camera limits approximate the intended 60% off-screen constraint; they do not dynamically calculate the percentage of Bulgaria visible.
 - The fog is a static geographical texture, not an actual region-unlocking or progression system.
