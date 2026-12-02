@@ -1,4 +1,5 @@
 import { MapChrome } from './components/MapChrome'
+import { MapContext } from './components/MapContext'
 import { RegionSearchShell } from './components/RegionSearchShell'
 import './styles/map.css'
 
@@ -13,7 +14,7 @@ export default function App() {
         tabIndex={0}
         aria-label="Карта на 28 области в България"
       >
-        <g id="context" pointerEvents="none" />
+        <MapContext />
         <g id="regions" />
         <g id="labels" />
       </svg>
