@@ -3,7 +3,7 @@
 **Discover Bulgaria through its traditions.**  
 *Открий България чрез нейните традиции.*
 
-FolkAtlas is an interactive map-based project dedicated to the traditions, customs, folklore and cultural heritage of Bulgaria. Its goal is to make regional culture easier to explore through an intuitive geographical interface, with a game-inspired fog-of-war effect that keeps the focus on Bulgaria.
+FolkAtlas is an interactive map-based project dedicated to the traditions, customs, folklore and cultural heritage of Bulgaria. Its goal is to make regional culture easier to explore through an intuitive geographical interface, with a game-inspired fog-of-war effect that keeps the focus on Bulgaria..
 
 The project is currently in the **frontend prototype stage (v0.6.6)**. The interactive map is implemented; regional cultural content and additional discovery features are planned for future releases.
 
