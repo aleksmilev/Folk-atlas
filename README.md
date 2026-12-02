@@ -5,7 +5,7 @@
 
 FolkAtlas is an interactive map-based project dedicated to the traditions, customs, folklore and cultural heritage of Bulgaria. Its goal is to make regional culture easier to explore through an intuitive geographical interface, with a game-inspired fog-of-war effect that keeps the focus on Bulgaria.
 
-The project is currently in the **frontend prototype stage (v0.6.6)**. The interactive map is implemented; regional cultural content and additional discovery features are planned for future releases.
+The project is currently in the **frontend prototype stage (v0.6.6)**. The interactive map ships as a Vite + React + TypeScript app with behavior matched to the standalone `demo.html` reference; regional cultural content and additional discovery features are planned for future releases.
 
 ## Features
 
@@ -18,33 +18,45 @@ The project is currently in the **frontend prototype stage (v0.6.6)**. The inter
 - **Fog of war:** Neighboring countries and their borders appear under a layered fog that grows denser with distance from Bulgaria.
 - **Camera limits:** Predefined geographical stopping points restrict panning into surrounding territories.
 - **Visual design:** Muted sage-green provinces, a warm rounded search interface, Bulgarian labels and a north-pointing compass.
-- **Offline operation:** All map geometry, fog imagery, styles and scripts are embedded in a standalone HTML file.
+- **Offline-friendly assets:** Province geometry and surrounding map data ship with the app; fog imagery is a static PNG served from `public/`.
 
 ## Technology stack
 
 | Technology | Purpose |
 | --- | --- |
-| HTML5 | Application structure and controls |
-| CSS3 | Layout, responsive styling and transitions |
-| Vanilla JavaScript | Navigation, search, state and camera animation |
+| Vite | Dev server and production bundler |
+| React + TypeScript | Application UI, map interactions and search |
+| CSS3 | Layout, responsive styling and transitions (ported from the demo) |
 | SVG | Scalable administrative boundaries, labels and map rendering |
-| Embedded PNG | Distance-based fog texture |
+| PNG | Distance-based fog texture (`public/fog.png`) |
 
-No framework, package installation, backend, database, external map API or API key is required for the current prototype.
+`demo.html` remains in the repository as the vanilla one-file reference prototype. No backend, database, external map API or API key is required.
 
 ## Getting started
 
-Download `bulgaria-map-v6.6.html` and open it in a modern web browser. Alternatively, rename it to `index.html` when adding the prototype to your repository.
+Install dependencies and run the React app:
 
-To serve the project locally using Python 3, open a terminal in the directory containing the HTML file and run:
+```bash
+npm install
+npm run dev
+```
+
+Then open the URL Vite prints (typically [http://localhost:5173](http://localhost:5173)).
+
+Production build:
+
+```bash
+npm run build
+npm run preview
+```
+
+To compare against the original prototype, open `demo.html` directly in a browser or serve the repo root:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then visit [http://localhost:8000/bulgaria-map-v6.6.html](http://localhost:8000/bulgaria-map-v6.6.html), or [http://localhost:8000/](http://localhost:8000/) if you renamed it to `index.html`.
-
-The application also works when opened directly from disk. A static hosting service such as GitHub Pages can host it without a server-side application.
+Then visit [http://localhost:8000/demo.html](http://localhost:8000/demo.html).
 
 ## Map controls
 
@@ -61,7 +73,7 @@ The application also works when opened directly from disk. A static hosting serv
 
 ## Configuration
 
-The current prototype is a single HTML file. The following settings are defined in its JavaScript and CSS:
+Camera, search and hover timings live in `src/map/constants.ts` (mirrored from `demo.html`):
 
 | Setting | Default |
 | --- | --- |
@@ -75,7 +87,7 @@ The current prototype is a single HTML file. The following settings are defined 
 | `HOME` | Initial map viewport |
 | `STOP` | Fixed geographical camera boundary points |
 
-The `rows` array stores province IDs, Bulgarian names, label positions, colors and SVG path data. The search index is built from those names and includes transliteration and alternative spellings. The surrounding map and fog layers are separate from the interactive province layer.
+Province rows live in `src/data/provinces.ts` (id, Bulgarian name, label position, fill, path). The search index in `src/map/searchIndex.ts` adds transliteration and alternate spellings. Surrounding land, borders and fog come from `src/data/mapContext.ts` and `public/fog.png`. Re-extract province data from `demo.html` with `node scripts/extract-demo-assets.mjs`.
 
 ## Development roadmap
 
@@ -89,7 +101,8 @@ The `rows` array stores province IDs, Bulgarian names, label positions, colors a
 - [ ] Cultural articles, photographs and multimedia
 - [ ] Content categories and filtering
 - [ ] Extend the search to cultural content and individual locations
-- [ ] Refactor the standalone prototype into maintainable application modules as the project grows
+- [x] Refactor the standalone prototype into a maintainable React application
+- [ ] Regional detail routes and content modules as the project grows
 
 ## Current limitations
 
