@@ -1,20 +1,32 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { FolkMap, type FolkMapApi } from './components/FolkMap'
 import { RegionLabels, RegionPaths } from './components/RegionsLayer'
-import { RegionSearchShell } from './components/RegionSearchShell'
+import { RegionSearch } from './components/RegionSearch'
+import { useCameraFlight } from './hooks/useCameraFlight'
 import { useRegionHover } from './hooks/useRegionHover'
+import type { SearchItem } from './map/searchIndex'
 import './styles/map.css'
 
 export default function App() {
   const mapApiRef = useRef<FolkMapApi | null>(null)
-  const [selectedId] = useState('')
+  const [selectedId, setSelectedId] = useState('')
   const { hoveredId, tipText, tipVisible, tipStyle, hide, onPointerMoveIdle } =
     useRegionHover(mapApiRef)
+  const { cancelFlightRef, focusRegion } = useCameraFlight(mapApiRef)
+
+  const onChoose = useCallback(
+    (item: SearchItem) => {
+      setSelectedId(item.id)
+      focusRegion(item.id)
+    },
+    [focusRegion],
+  )
 
   return (
     <FolkMap
       mapApiRef={mapApiRef}
-      searchSlot={<RegionSearchShell />}
+      cancelFlightRef={cancelFlightRef}
+      searchSlot={<RegionSearch onChoose={onChoose} />}
       tipText={tipText}
       tipVisible={tipVisible}
       tipStyle={tipStyle}
