@@ -43,6 +43,7 @@ type FolkMapProps = {
   tipVisible?: boolean
   onPointerMoveIdle?: (e: ReactPointerEvent<SVGSVGElement>) => void
   onPointerLeaveMap?: () => void
+  onRegionSelect?: (id: string) => void
   mapApiRef?: MutableRefObject<FolkMapApi | null>
 }
 
@@ -56,6 +57,7 @@ export function FolkMap({
   tipVisible,
   onPointerMoveIdle,
   onPointerLeaveMap,
+  onRegionSelect,
   mapApiRef,
 }: FolkMapProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -65,6 +67,7 @@ export function FolkMap({
   const ptsRef = useRef(new Map<number, PointerSample>())
   const pinchRef = useRef<{ x: number; y: number; d: number } | null>(null)
   const movedRef = useRef(false)
+  const clickRegionRef = useRef<string | null>(null)
   const [dragging, setDragging] = useState(false)
 
   const cancelFlight = useCallback(() => {
@@ -184,7 +187,12 @@ export function FolkMap({
   const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     cancelFlight()
-    if (!ptsRef.current.size) movedRef.current = false
+    if (!ptsRef.current.size) {
+      movedRef.current = false
+      // Capture region under the pointer now; pointer capture retargets later events to the SVG.
+      const region = (e.target as Element).closest?.('.region') as SVGPathElement | null
+      clickRegionRef.current = region?.dataset.id ?? null
+    }
     ptsRef.current.set(e.pointerId, {
       x: e.clientX,
       y: e.clientY,
@@ -197,6 +205,7 @@ export function FolkMap({
     if (ptsRef.current.size === 2) {
       movedRef.current = true
       pinchRef.current = pair()
+      clickRegionRef.current = null
     }
   }
 
@@ -234,7 +243,11 @@ export function FolkMap({
   const endPointer = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (!ptsRef.current.delete(e.pointerId)) return
     pinchRef.current = null
-    if (!ptsRef.current.size) setDragging(false)
+    if (ptsRef.current.size) return
+    setDragging(false)
+    const id = clickRegionRef.current
+    clickRegionRef.current = null
+    if (!movedRef.current && id) onRegionSelect?.(id)
   }
 
   const onKeyDown = (e: ReactKeyboardEvent<SVGSVGElement>) => {

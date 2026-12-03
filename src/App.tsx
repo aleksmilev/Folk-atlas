@@ -14,14 +14,21 @@ export default function App() {
     useRegionHover(mapApiRef)
   const { cancelFlightRef, focusRegion } = useCameraFlight(mapApiRef)
 
-  const onChoose = useCallback(
-    (item: SearchItem) => {
+  const selectRegion = useCallback(
+    (id: string) => {
       // Start the camera flight immediately; defer highlight re-render so it
-      // doesn't hitch the first animation frames.
-      focusRegion(item.id)
-      startTransition(() => setSelectedId(item.id))
+      // doesn't hitch the first animation frames. Replaces any prior selection.
+      focusRegion(id)
+      startTransition(() => setSelectedId(id))
     },
     [focusRegion],
+  )
+
+  const onChoose = useCallback(
+    (item: SearchItem) => {
+      selectRegion(item.id)
+    },
+    [selectRegion],
   )
 
   return (
@@ -34,6 +41,7 @@ export default function App() {
       tipStyle={tipStyle}
       onPointerMoveIdle={onPointerMoveIdle}
       onPointerLeaveMap={hide}
+      onRegionSelect={selectRegion}
       regions={<RegionPaths selectedId={selectedId} hoveredId={hoveredId} />}
       labels={<RegionLabels selectedId={selectedId} />}
     />
