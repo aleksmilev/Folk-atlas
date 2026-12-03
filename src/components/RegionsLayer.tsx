@@ -6,6 +6,8 @@ type RegionsLayerProps = {
 }
 
 export function RegionPaths({ selectedId, hoveredId }: RegionsLayerProps) {
+  const activeRow = selectedId ? rows.find(([id]) => id === selectedId) : undefined
+
   return (
     <>
       {rows.map(([id, name, , , fill, d]) => {
@@ -27,6 +29,13 @@ export function RegionPaths({ selectedId, hoveredId }: RegionsLayerProps) {
           />
         )
       })}
+      {activeRow && (
+        <path
+          d={activeRow[5]}
+          className="region-active-top"
+          pointerEvents="none"
+        />
+      )}
     </>
   )
 }

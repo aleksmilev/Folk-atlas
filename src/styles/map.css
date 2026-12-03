@@ -1,4 +1,14 @@
-*{box-sizing:border-box}body{margin:0;background:#f6f3ed;font-family:system-ui}#map{position:relative;height:100dvh;overflow:hidden}#svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;outline:none}#svg.drag{cursor:grabbing}.region{stroke:#f6f9ed;stroke-width:1.35;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:inherit;transition:fill 320ms ease-in-out}.region.hovered{fill:#7f9f75}.region.active{fill:#456d4c;stroke:#f6f9ed;stroke-width:2}.label{font:600 27px system-ui;fill:#344d36;text-anchor:middle;dominant-baseline:middle;pointer-events:none}.label.active{fill:#fff}.controls{position:absolute;right:14px;top:14px;display:grid;gap:6px}button{width:39px;height:39px;border:1px solid #ddd6ca;border-radius:8px;background:#fffdf8;color:#665748;font:23px system-ui;cursor:pointer}button:hover{background:#eadbc9}.tip{position:absolute;pointer-events:none;display:none;background:#624c3d;color:white;padding:6px 9px;border-radius:5px;font-size:12px}.north{position:absolute;top:15px;left:17px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#877768;pointer-events:none;user-select:none}.neighbor-border{fill:none;stroke:#726b60;stroke-width:2.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}.coast-border{fill:none;stroke:#718785;stroke-width:1.7;vector-effect:non-scaling-stroke}.neighbor-label{font:600 27px system-ui;letter-spacing:5px;text-anchor:middle;dominant-baseline:middle;fill:#625d56;opacity:.89;paint-order:stroke;stroke:#e5e3db;stroke-width:2px}.sea-label{font:italic 32px Georgia,serif;letter-spacing:2px;fill:#506e73;opacity:.90}#svg{background:#f6f3ed}
+*{box-sizing:border-box}body{margin:0;background:#f6f3ed;font-family:system-ui}#map{position:relative;height:100dvh;overflow:hidden}#svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;outline:none}#svg.drag{cursor:grabbing}.region{stroke:#f6f9ed;stroke-width:1.35;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:inherit;transition:fill 320ms ease-in-out,filter 500ms ease,opacity 500ms ease}
+.region.hovered{fill:#7f9f75}
+.region.active{fill:#456d4c;stroke:#f6f9ed;stroke-width:2}
+.region-active-top{fill:#456d4c;stroke:#f6f9ed;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;filter:drop-shadow(0 6px 18px rgba(18,48,32,.28))}
+.label{font:600 27px system-ui;fill:#344d36;text-anchor:middle;dominant-baseline:middle;pointer-events:none;transition:fill 320ms ease-in-out,filter 500ms ease,opacity 500ms ease}
+.label.active{fill:#fff}
+#context{transition:filter 500ms ease,opacity 500ms ease}
+html[data-ethno-open] #context{filter:blur(2.5px) brightness(.72);opacity:.75}
+html[data-ethno-open] .region:not(.active){filter:blur(2.5px) brightness(.68);opacity:.7}
+html[data-ethno-open] .region:not(.active).hovered{filter:blur(1px) brightness(.88);opacity:.9}
+html[data-ethno-open] .label:not(.active){filter:blur(2px) brightness(.72);opacity:.42}.controls{position:absolute;right:14px;top:14px;display:grid;gap:6px}button{width:39px;height:39px;border:1px solid #ddd6ca;border-radius:8px;background:#fffdf8;color:#665748;font:23px system-ui;cursor:pointer}button:hover{background:#eadbc9}.tip{position:absolute;pointer-events:none;display:none;background:#624c3d;color:white;padding:6px 9px;border-radius:5px;font-size:12px}.north{position:absolute;top:15px;left:17px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#877768;pointer-events:none;user-select:none}.neighbor-border{fill:none;stroke:#726b60;stroke-width:2.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}.coast-border{fill:none;stroke:#718785;stroke-width:1.7;vector-effect:non-scaling-stroke}.neighbor-label{font:600 27px system-ui;letter-spacing:5px;text-anchor:middle;dominant-baseline:middle;fill:#625d56;opacity:.89;paint-order:stroke;stroke:#e5e3db;stroke-width:2px}.sea-label{font:italic 32px Georgia,serif;letter-spacing:2px;fill:#506e73;opacity:.90}#svg{background:#f6f3ed}
 
 .search{position:absolute;z-index:10;top:28px;left:50%;transform:translateX(-50%);width:min(580px,calc(100% - 150px));color:#624d3d;font-family:system-ui,sans-serif;--search-surface:#fffdf8;--search-line:#e4d9cc;--search-muted:#968475;--search-accent:#a65c40;--search-shadow:0 6px 24px #59462f24,0 1px 5px #59462f16;transition:left .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1)}
 html[data-ethno-open] .search{left:calc((100% - min(45vw,calc(100vw - 100px)) - 68px) / 2);width:min(480px,calc(100% - min(45vw,calc(100vw - 100px)) - 120px));z-index:950}
@@ -22,7 +32,7 @@ html[data-ethno-open] .search{left:calc((100% - min(45vw,calc(100vw - 100px)) - 
 .suggestions .empty{padding:18px 15px;color:var(--search-muted);font-size:14px}
 .searchstatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:600px){.search{width:calc(100% - 132px);top:20px}.searchbox{height:52px;border-radius:26px;padding:0 10px 0 13px;gap:9px}.searchbox input{font-size:15px}.searchbox>svg{width:20px;height:20px}.searchbox button{width:29px;height:29px}.suggestions{border-radius:19px;padding:5px}.suggestions .option{padding:9px;gap:8px;font-size:14px;min-height:56px}.suggestions .option>svg{width:32px;height:32px;padding:7px}.suggestions .option .result-arrow{width:14px;height:14px;padding:0}.suggestions .result-subtitle{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.region,.searchbox,.suggestions .option{transition:none}}
+@media(prefers-reduced-motion:reduce){.region,.label,#context,.searchbox,.suggestions .option{transition:none}}
 
 #ethno-panel {
   position: fixed;
@@ -58,6 +68,343 @@ html[data-ethno-open] .search{left:calc((100% - min(45vw,calc(100vw - 100px)) - 
   opacity: 1;
   translate: 0;
   pointer-events: auto;
+}
+
+/* Фина зелена лента за превъртане */
+#ethno-panel ::-webkit-scrollbar {
+  width: 7px;
+}
+#ethno-panel ::-webkit-scrollbar-track {
+  background: rgba(35, 92, 61, 0.06);
+}
+#ethno-panel ::-webkit-scrollbar-thumb {
+  background: rgba(35, 92, 61, 0.34);
+  border-radius: 10px;
+}
+#ethno-panel ::-webkit-scrollbar-thumb:hover {
+  background: rgba(35, 92, 61, 0.55);
+}
+
+/* Горна лента с името на избраната област */
+.ethno-region-bar {
+  padding: 20px 26px 14px;
+  border-bottom: 1px solid rgba(35, 92, 61, 0.14);
+  background: rgba(232, 243, 235, 0.65);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ethno-region-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: #2b704b;
+  font-weight: 700;
+}
+
+.ethno-region-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: #122b1d;
+  margin-top: 2px;
+}
+
+/* Списък с всички категории */
+.ethno-menu {
+  padding: 18px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  flex: 1;
+  overflow-y: auto;
+  transform-style: preserve-3d;
+}
+
+#ethno-panel .ethno-card {
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border: 1px solid rgba(35, 92, 61, 0.16);
+  border-radius: 14px;
+  padding: 15px 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  box-shadow: 0 4px 14px rgba(18, 48, 32, 0.05);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    filter 0.45s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+  will-change: transform, opacity;
+}
+
+#ethno-panel .ethno-card:hover {
+  border-color: #235c3d;
+  background-color: #f7fbf8;
+  box-shadow: 0 8px 22px rgba(35, 92, 61, 0.14);
+  transform: translateY(-2px);
+}
+
+.ethno-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #143021;
+  line-height: 1.35;
+}
+
+.ethno-card-arrow {
+  color: #235c3d;
+  font-size: 18px;
+  font-weight: 700;
+  margin-left: 12px;
+  transition: transform 0.25s ease;
+}
+
+#ethno-panel .ethno-card:hover .ethno-card-arrow {
+  transform: translateX(5px);
+}
+
+/* Анимация: всичко останало отива назад в дълбочина */
+#ethno-panel .ethno-card.recede-back {
+  transform: translateZ(-160px) scale(0.84) translateY(14px);
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.ethno-region-bar.recede-back {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.95);
+  pointer-events: none;
+}
+
+/* Детайлен изглед с избрания елемент отгоре */
+.ethno-detail-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(244, 249, 245, 0.99);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.ethno-detail-view.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Заглавието, което застава най-отгоре */
+.ethno-sticky-header {
+  background: linear-gradient(135deg, #235c3d 0%, #19442d 100%);
+  color: #ffffff;
+  padding: 20px 26px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 6px 20px rgba(25, 68, 45, 0.26);
+  transform-origin: top left;
+  will-change: transform;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+#ethno-panel .ethno-back-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
+  color: #ffffff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#ethno-panel .ethno-back-btn:hover {
+  background: rgba(255, 255, 255, 0.32);
+  transform: scale(1.06);
+}
+
+.ethno-active-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.ethno-active-subtitle {
+  font-size: 12.5px;
+  opacity: 0.88;
+  margin-top: 2px;
+}
+
+/* Зона за зареждане на информацията под заглавието (със скрол) */
+.ethno-content-area {
+  padding: 24px 26px 36px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  flex: 1;
+}
+
+/* Анимация за зареждане (skeleton / loader) */
+.ethno-loader {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-top: 8px;
+}
+
+.ethno-skeleton {
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #dceadd 25%, #eef6ef 50%, #dceadd 75%);
+  background-size: 200% 100%;
+  animation: ethnoShimmer 1.2s infinite linear;
+}
+
+.ethno-skeleton.title { height: 22px; width: 55%; margin-bottom: 6px; }
+.ethno-skeleton.short { width: 72%; }
+.ethno-skeleton.block { height: 150px; border-radius: 14px; margin-top: 8px; }
+
+@keyframes ethnoShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Заредено богато съдържание */
+.ethno-loaded-body {
+  animation: ethnoContentFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ethno-loaded-body h4 {
+  margin: 22px 0 10px;
+  color: #235c3d;
+  font-size: 17.5px;
+  border-bottom: 1px solid rgba(35, 92, 61, 0.15);
+  padding-bottom: 6px;
+}
+
+.ethno-loaded-body h4:first-child {
+  margin-top: 0;
+}
+
+.ethno-loaded-body p {
+  margin: 0 0 14px;
+  line-height: 1.68;
+  font-size: 15px;
+  color: #143021;
+}
+
+.ethno-loaded-body ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  line-height: 1.65;
+  font-size: 14.5px;
+}
+
+.ethno-loaded-body li {
+  margin-bottom: 8px;
+}
+
+.ethno-info-box {
+  background: #ffffff;
+  border-left: 4px solid #235c3d;
+  border-radius: 12px;
+  padding: 15px 18px;
+  margin: 16px 0;
+  box-shadow: 0 3px 12px rgba(18, 48, 32, 0.06);
+  line-height: 1.6;
+  font-size: 14.5px;
+}
+
+/* Стил за снимките в статията */
+.ethno-figure {
+  margin: 18px 0 22px;
+  background: #ffffff;
+  border: 1px solid rgba(35, 92, 61, 0.16);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(18, 48, 32, 0.08);
+}
+
+.ethno-figure img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+}
+
+.ethno-figure figcaption {
+  padding: 11px 16px;
+  font-size: 13px;
+  color: #2b5940;
+  background: #f7fbf8;
+  border-top: 1px solid rgba(35, 92, 61, 0.1);
+  line-height: 1.45;
+}
+
+.ethno-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.ethno-tag {
+  background: #e1f0e5;
+  color: #19442d;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(35, 92, 61, 0.18);
+}
+
+.ethno-loaded-body .ethno-sources {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(35, 92, 61, 0.14);
+  font-size: 12.5px;
+  color: #3f6650;
+}
+
+.ethno-loaded-body .ethno-sources a {
+  color: #235c3d;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ethno-loaded-body .ethno-sources a:hover {
+  color: #143021;
+}
+
+@keyframes ethnoContentFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 720px) {

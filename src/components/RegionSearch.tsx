@@ -111,6 +111,7 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
+      if (open) e.stopPropagation()
       cancelSearch()
       closeSuggestions()
       readyQueryRef.current = null

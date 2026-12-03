@@ -40,7 +40,7 @@ export function useCameraFlight(mapApiRef: RefObject<FolkMapApi | null>) {
       const [fullW, fullH] = api.fitSize(1)
       const targetZ = Math.max(
         ZOOM_MIN,
-        Math.min(SEARCH_ZOOM, fullW / (b.width * 1.35), fullH / (b.height * 1.35)),
+        Math.min(SEARCH_ZOOM, fullW / (b.width * 1.15), fullH / (b.height * 1.15)),
       )
       const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ? 0

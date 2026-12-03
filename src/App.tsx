@@ -40,6 +40,10 @@ export default function App() {
     setSelectedId('')
   }, [])
 
+  const exitRegion = useCallback(() => {
+    mapApiRef.current?.reset()
+  }, [])
+
   const onChoose = useCallback(
     (item: SearchItem) => {
       selectRegion(item.id)
@@ -63,7 +67,7 @@ export default function App() {
         regions={<RegionPaths selectedId={selectedId} hoveredId={hoveredId} />}
         labels={<RegionLabels selectedId={selectedId} />}
       />
-      <EthnoPanel open={panelOpen} regionName={selectedName} />
+      <EthnoPanel open={panelOpen} regionName={selectedName} onExitRegion={exitRegion} />
     </>
   )
 }
