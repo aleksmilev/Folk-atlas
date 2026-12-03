@@ -78,5 +78,7 @@ export const HOVER_DELAY = 500
 export const SEARCH_DELAY = 1300
 export const SEARCH_MIN = 3
 export const SEARCH_ZOOM = 2.7
-export const FLIGHT_DURATION_MS = 850
+export const FLIGHT_DURATION_MS = 1100
+/** Horizontal placement of the focused region in the view (0 = left edge, 0.5 = center). */
+export const FOCUS_VIEW_X = 0.28
 export const ALLOW = 0.1
