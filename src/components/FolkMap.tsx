@@ -23,7 +23,7 @@ export type FolkMapApi = {
   getRoot: () => HTMLDivElement | null
   getCamera: () => { z: number; c: ViewBox }
   setCamera: (z: number, c: ViewBox) => void
-  draw: () => void
+  draw: (clamp?: boolean) => void
   world: (clientX: number, clientY: number) => { x: number; y: number }
   fitSize: (zoom: number) => [number, number]
   zoomAt: (factor: number, worldX: number, worldY: number) => void
@@ -71,8 +71,8 @@ export function FolkMap({
     cancelFlightRef?.current?.()
   }, [cancelFlightRef])
 
-  const draw = useCallback(() => {
-    clampCamera(cRef.current)
+  const draw = useCallback((clamp = true) => {
+    if (clamp) clampCamera(cRef.current)
     svgRef.current?.setAttribute('viewBox', cRef.current.join(' '))
   }, [])
 

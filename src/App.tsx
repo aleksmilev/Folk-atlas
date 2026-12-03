@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { startTransition, useCallback, useRef, useState } from 'react'
 import { FolkMap, type FolkMapApi } from './components/FolkMap'
 import { RegionLabels, RegionPaths } from './components/RegionsLayer'
 import { RegionSearch } from './components/RegionSearch'
@@ -16,8 +16,10 @@ export default function App() {
 
   const onChoose = useCallback(
     (item: SearchItem) => {
-      setSelectedId(item.id)
+      // Start the camera flight immediately; defer highlight re-render so it
+      // doesn't hitch the first animation frames.
       focusRegion(item.id)
+      startTransition(() => setSelectedId(item.id))
     },
     [focusRegion],
   )

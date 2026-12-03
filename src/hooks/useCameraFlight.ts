@@ -3,6 +3,11 @@ import type { FolkMapApi } from '../components/FolkMap'
 import type { ViewBox } from '../map/camera'
 import { FLIGHT_DURATION_MS, SEARCH_ZOOM, ZOOM_MIN } from '../map/constants'
 
+/** Smootherstep — gentler ease-in/out than classic smoothstep. */
+function ease(t: number) {
+  return t * t * t * (t * (t * 6 - 15) + 10)
+}
+
 export function useCameraFlight(mapApiRef: RefObject<FolkMapApi | null>) {
   const flightRef = useRef(0)
   const cancelFlightRef = useRef<(() => void) | null>(null)
@@ -44,14 +49,15 @@ export function useCameraFlight(mapApiRef: RefObject<FolkMapApi | null>) {
 
       const frame = (now: number) => {
         const t = duration ? Math.min(1, (now - start) / duration) : 1
-        const u = t * t * (3 - 2 * t)
+        const u = ease(t)
         const z = startZ * Math.pow(targetZ / startZ, u)
         const [w, h] = api.fitSize(z)
         const x = startX + (tx - startX) * u
         const y = startY + (ty - startY) * u
         const c: ViewBox = [x - w / 2, y - h / 2, w, h]
         api.setCamera(z, c)
-        api.draw()
+        // Skip boundary clamp mid-flight so the interpolated path isn't fought each frame.
+        api.draw(t >= 1)
         flightRef.current = t < 1 ? requestAnimationFrame(frame) : 0
       }
       flightRef.current = requestAnimationFrame(frame)
