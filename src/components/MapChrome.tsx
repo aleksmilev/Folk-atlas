@@ -46,19 +46,6 @@ export function MapChrome({
       >
         {tipText}
       </div>
-      <div className="credit">
-        Граници:{' '}
-        <a href="https://commons.wikimedia.org/wiki/File:Bulgaria_NUTS-2_Proposal_2025_variant_7.svg">
-          Ikonact / Wikimedia Commons
-        </a>{' '}
-        · © OpenStreetMap contributors ·{' '}
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> ·
-        променен стил · околни граници:{' '}
-        <a href="https://www.soest.hawaii.edu/pwessel/gshhg/">
-          GSHHG / WDBII (intermediate)
-        </a>{' '}
-        · <a href="https://pypi.org/project/basemap-data/">LGPL-3.0+</a>
-      </div>
     </>
   )
 }
