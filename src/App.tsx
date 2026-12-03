@@ -52,7 +52,7 @@ export default function App() {
       <FolkMap
         mapApiRef={mapApiRef}
         cancelFlightRef={cancelFlightRef}
-        searchSlot={<RegionSearch onChoose={onChoose} />}
+        searchSlot={<RegionSearch onChoose={onChoose} selectedId={selectedId} />}
         tipText={tipText}
         tipVisible={tipVisible}
         tipStyle={tipStyle}

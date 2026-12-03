@@ -4,9 +4,11 @@ import { normalize, rankResults, type SearchItem } from '../map/searchIndex'
 
 type RegionSearchProps = {
   onChoose: (item: SearchItem) => void
+  /** When a region is selected (search or map), clear the field. */
+  selectedId?: string
 }
 
-export function RegionSearch({ onChoose }: RegionSearchProps) {
+export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
   const fieldRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const statusRef = useRef<HTMLSpanElement>(null)
@@ -76,12 +78,21 @@ export function RegionSearch({ onChoose }: RegionSearchProps) {
 
   useEffect(() => () => cancelSearch(), [cancelSearch])
 
-  const chooseRegion = (item: SearchItem) => {
+  const clearField = useCallback(() => {
     cancelSearch()
     closeSuggestions()
     readyQueryRef.current = null
     setResults([])
-    setValue(item.name)
+    setValue('')
+  }, [cancelSearch, closeSuggestions])
+
+  useEffect(() => {
+    if (!selectedId) return
+    clearField()
+  }, [selectedId, clearField])
+
+  const chooseRegion = (item: SearchItem) => {
+    clearField()
     fieldRef.current?.blur()
     setStatus(`Избрана област: ${item.name}`)
     onChoose(item)
