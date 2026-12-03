@@ -44,6 +44,8 @@ type FolkMapProps = {
   onPointerMoveIdle?: (e: ReactPointerEvent<SVGSVGElement>) => void
   onPointerLeaveMap?: () => void
   onRegionSelect?: (id: string) => void
+  /** Fired on user pan/zoom/reset — not during programmatic camera flights. */
+  onUserNavigate?: () => void
   mapApiRef?: MutableRefObject<FolkMapApi | null>
 }
 
@@ -58,6 +60,7 @@ export function FolkMap({
   onPointerMoveIdle,
   onPointerLeaveMap,
   onRegionSelect,
+  onUserNavigate,
   mapApiRef,
 }: FolkMapProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -104,23 +107,25 @@ export function FolkMap({
     (factor: number, worldX: number, worldY: number) => {
       hide()
       cancelFlight()
+      onUserNavigate?.()
       const next = applyZoom(cRef.current, zRef.current, factor, worldX, worldY)
       cRef.current = next.viewBox
       zRef.current = next.zoom
       draw()
     },
-    [cancelFlight, draw, hide],
+    [cancelFlight, draw, hide, onUserNavigate],
   )
 
   const reset = useCallback(() => {
     hide()
     cancelFlight()
+    onUserNavigate?.()
     const svg = svgRef.current
     const home = homeViewBox(svg?.clientWidth ?? 1, svg?.clientHeight ?? 1)
     zRef.current = home.zoom
     cRef.current = home.viewBox
     draw()
-  }, [cancelFlight, draw, hide])
+  }, [cancelFlight, draw, hide, onUserNavigate])
 
   useEffect(() => {
     const api: FolkMapApi = {
@@ -203,6 +208,7 @@ export function FolkMap({
     setDragging(true)
     hide()
     if (ptsRef.current.size === 2) {
+      if (!movedRef.current) onUserNavigate?.()
       movedRef.current = true
       pinchRef.current = pair()
       clickRegionRef.current = null
@@ -231,7 +237,10 @@ export function FolkMap({
       pinchRef.current = n
       movedRef.current = true
     } else if (ptsRef.current.size === 1) {
-      if (Math.hypot(now.x - now.sx, now.y - now.sy) > 3) movedRef.current = true
+      if (Math.hypot(now.x - now.sx, now.y - now.sy) > 3) {
+        if (!movedRef.current) onUserNavigate?.()
+        movedRef.current = true
+      }
       const a = world(old.x, old.y)
       const b = world(now.x, now.y)
       cRef.current[0] += a.x - b.x
@@ -257,15 +266,19 @@ export function FolkMap({
     const s = 100 / zRef.current
     switch (e.key) {
       case 'ArrowLeft':
+        onUserNavigate?.()
         cRef.current[0] -= s
         break
       case 'ArrowRight':
+        onUserNavigate?.()
         cRef.current[0] += s
         break
       case 'ArrowUp':
+        onUserNavigate?.()
         cRef.current[1] -= s
         break
       case 'ArrowDown':
+        onUserNavigate?.()
         cRef.current[1] += s
         break
       case '+':

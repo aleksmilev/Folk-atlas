@@ -24,6 +24,10 @@ export default function App() {
     [focusRegion],
   )
 
+  const clearSelection = useCallback(() => {
+    setSelectedId('')
+  }, [])
+
   const onChoose = useCallback(
     (item: SearchItem) => {
       selectRegion(item.id)
@@ -42,6 +46,7 @@ export default function App() {
       onPointerMoveIdle={onPointerMoveIdle}
       onPointerLeaveMap={hide}
       onRegionSelect={selectRegion}
+      onUserNavigate={clearSelection}
       regions={<RegionPaths selectedId={selectedId} hoveredId={hoveredId} />}
       labels={<RegionLabels selectedId={selectedId} />}
     />
