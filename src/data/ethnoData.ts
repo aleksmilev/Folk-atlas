@@ -1,3 +1,10 @@
+import { northWestRegions } from './regions/northWest'
+import { northCentralRegions } from './regions/northCentral'
+import { northEastRegions } from './regions/northEast'
+import { southWestRegions } from './regions/southWest'
+import { southCentralRegions } from './regions/southCentral'
+import { southEastRegions } from './regions/southEast'
+
 export type EthnoCategoryKey =
   | 'music'
   | 'dances'
@@ -54,6 +61,12 @@ const imgKavalPhoto =
 type RegionEntry = Partial<Record<EthnoCategoryKey, { html: string }>>
 
 const ethnoData: Record<string, RegionEntry> = {
+  ...northWestRegions,
+  ...northCentralRegions,
+  ...northEastRegions,
+  ...southWestRegions,
+  ...southCentralRegions,
+  ...southEastRegions,
   Монтана: {
     music: {
       html: `
