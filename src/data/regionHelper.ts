@@ -16,7 +16,7 @@ export type RegionDataset = Record<EthnoCategoryKey, { html: string }>
 function renderCategory(c: RegionCategoryInput): { html: string } {
   const tagsHtml = c.tags.map((t) => `<span class="ethno-tag">${t}</span>`).join('')
   const figureHtml = c.figure
-    ? `<figure class="ethno-figure"><img src="${c.figure.src}" alt="${c.figure.alt}"><figcaption>${c.figure.caption}</figcaption></figure>`
+    ? `<figure class="ethno-figure"><img src="${c.figure.src}" alt="${c.figure.alt}" loading="lazy" decoding="async"><figcaption>${c.figure.caption}</figcaption></figure>`
     : ''
   const bulletsHtml = c.bullets?.length
     ? `<ul>${c.bullets.map((b) => `<li><strong>${b.title}:</strong> ${b.text}</li>`).join('')}</ul>`

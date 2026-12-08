@@ -86,10 +86,24 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
     setValue('')
   }, [cancelSearch, closeSuggestions])
 
+  const [prevSelectedId, setPrevSelectedId] = useState(selectedId)
+
+  if (selectedId !== prevSelectedId) {
+    setPrevSelectedId(selectedId)
+    if (selectedId) {
+      setOpen(false)
+      setActiveIndex(-1)
+      setResults([])
+      setValue('')
+    }
+  }
+
   useEffect(() => {
     if (!selectedId) return
-    clearField()
-  }, [selectedId, clearField])
+    cancelSearch()
+    readyQueryRef.current = null
+    fieldRef.current?.removeAttribute('aria-activedescendant')
+  }, [selectedId, cancelSearch])
 
   const chooseRegion = (item: SearchItem) => {
     clearField()

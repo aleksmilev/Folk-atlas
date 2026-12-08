@@ -1,4 +1,4 @@
-import { useCallback, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import type { FolkMapApi } from '../components/FolkMap'
 import type { ViewBox } from '../map/camera'
 import { FLIGHT_DURATION_MS, FOCUS_VIEW_X, SEARCH_ZOOM, ZOOM_MIN } from '../map/constants'
@@ -19,7 +19,9 @@ export function useCameraFlight(mapApiRef: RefObject<FolkMapApi | null>) {
     }
   }, [])
 
-  cancelFlightRef.current = cancelFlight
+  useEffect(() => {
+    cancelFlightRef.current = cancelFlight
+  }, [cancelFlight])
 
   const focusRegion = useCallback(
     (id: string) => {

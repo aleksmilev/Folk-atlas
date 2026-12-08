@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type TransitionEvent } from 'react'
 import {
   ETHNO_CATEGORIES,
-  getCategoryHTML,
+  loadCategoryHTML,
+  prefetchRegionData,
   type EthnoCategory,
 } from '../data/ethnoData'
 
@@ -11,21 +12,36 @@ type EthnoPanelProps = {
   onExitRegion?: () => void
 }
 
+type ActiveDetail = {
+  region: string
+  category: EthnoCategory
+  loading: boolean
+  html: string
+}
+
 export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) {
   const [rendered, setRendered] = useState(open)
   const [visible, setVisible] = useState(open)
-  const [activeCategory, setActiveCategory] = useState<EthnoCategory | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const [loadedHtml, setLoadedHtml] = useState('')
+  const [detail, setDetail] = useState<ActiveDetail | null>(null)
 
   const stickyHeaderRef = useRef<HTMLDivElement>(null)
   const contentAreaRef = useRef<HTMLDivElement>(null)
   const loadTimerRef = useRef<number | null>(null)
   const flipFrameRef = useRef<number | null>(null)
+  const requestIdRef = useRef(0)
 
   const displayRegion = regionName?.trim() || 'Монтана'
 
+  // Mount panel immediately when opening so CSS fade/slide transition can run.
+  if (open && !rendered) {
+    setRendered(true)
+  }
+
+  // Derive active detail so closing the panel or switching province resets cleanly.
+  const currentDetail = open && detail?.region === displayRegion ? detail : null
+
   const clearTimers = useCallback(() => {
+    requestIdRef.current += 1
     if (loadTimerRef.current !== null) {
       window.clearTimeout(loadTimerRef.current)
       loadTimerRef.current = null
@@ -38,26 +54,25 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
 
   const closeCategory = useCallback(() => {
     clearTimers()
-    setActiveCategory(null)
-    setIsLoading(false)
-    setLoadedHtml('')
+    setDetail(null)
   }, [clearTimers])
 
   useEffect(() => {
     if (open) {
-      setRendered(true)
-      const id = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setVisible(true))
+      prefetchRegionData(displayRegion)
+      let inner = 0
+      const outer = requestAnimationFrame(() => {
+        inner = requestAnimationFrame(() => setVisible(true))
       })
-      return () => cancelAnimationFrame(id)
+      return () => {
+        cancelAnimationFrame(outer)
+        cancelAnimationFrame(inner)
+      }
     }
-    setVisible(false)
-    closeCategory()
-  }, [open, closeCategory])
-
-  useEffect(() => {
-    closeCategory()
-  }, [displayRegion, closeCategory])
+    const frame = requestAnimationFrame(() => setVisible(false))
+    clearTimers()
+    return () => cancelAnimationFrame(frame)
+  }, [open, displayRegion, clearTimers])
 
   useEffect(() => clearTimers, [clearTimers])
 
@@ -66,7 +81,7 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.preventDefault()
-      if (activeCategory !== null) {
+      if (currentDetail !== null) {
         closeCategory()
       } else {
         onExitRegion?.()
@@ -74,21 +89,23 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, activeCategory, closeCategory, onExitRegion])
+  }, [open, currentDetail, closeCategory, onExitRegion])
 
   const onTransitionEnd = (e: TransitionEvent<HTMLElement>) => {
     if (e.target !== e.currentTarget) return
     if (e.propertyName !== 'opacity') return
-    if (!open) setRendered(false)
+    if (!open) {
+      setRendered(false)
+      setDetail(null)
+    }
   }
 
   const openCategory = (category: EthnoCategory, cardEl: HTMLElement) => {
     clearTimers()
+    const ticket = requestIdRef.current
     const firstRect = cardEl.getBoundingClientRect()
 
-    setActiveCategory(category)
-    setIsLoading(true)
-    setLoadedHtml('')
+    setDetail({ region: displayRegion, category, loading: true, html: '' })
 
     if (contentAreaRef.current) {
       contentAreaRef.current.scrollTop = 0
@@ -118,18 +135,24 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
       })
     }
 
+    const htmlPromise = loadCategoryHTML(displayRegion, category.key, category.title)
+    const minDelayMs = prefersReducedMotion ? 0 : 450
+
     loadTimerRef.current = window.setTimeout(() => {
-      setLoadedHtml(getCategoryHTML(displayRegion, category.key, category.title))
-      setIsLoading(false)
-      if (contentAreaRef.current) {
-        contentAreaRef.current.scrollTop = 0
-      }
-    }, 450)
+      loadTimerRef.current = null
+      void htmlPromise.then((html) => {
+        if (ticket !== requestIdRef.current) return
+        setDetail({ region: displayRegion, category, loading: false, html })
+        if (contentAreaRef.current) {
+          contentAreaRef.current.scrollTop = 0
+        }
+      })
+    }, minDelayMs)
   }
 
   if (!rendered) return null
 
-  const detailOpen = activeCategory !== null
+  const detailOpen = currentDetail !== null
 
   return (
     <aside
@@ -144,11 +167,20 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
           <div className="ethno-region-label">Избрана област</div>
           <div className="ethno-region-name">{displayRegion}</div>
         </div>
+        <button
+          type="button"
+          className="ethno-close-btn"
+          title="Към картата (Esc)"
+          aria-label="Обратно към картата"
+          onClick={onExitRegion}
+        >
+          ✕
+        </button>
       </div>
 
       <div className="ethno-menu">
         {ETHNO_CATEGORIES.map((category) => {
-          const isSelected = activeCategory?.key === category.key
+          const isSelected = currentDetail?.category.key === category.key
           const cardClass = [
             'ethno-card',
             detailOpen && !isSelected ? 'recede-back' : '',
@@ -184,13 +216,13 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
             ←
           </button>
           <div>
-            <h3 className="ethno-active-title">{activeCategory?.title ?? ''}</h3>
+            <h3 className="ethno-active-title">{currentDetail?.category.title ?? ''}</h3>
             <div className="ethno-active-subtitle">Област {displayRegion}</div>
           </div>
         </div>
 
         <div className="ethno-content-area" ref={contentAreaRef}>
-          {isLoading ? (
+          {currentDetail?.loading ? (
             <div className="ethno-loader">
               <div className="ethno-skeleton title" />
               <div className="ethno-skeleton" />
@@ -200,7 +232,7 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
               <div className="ethno-skeleton" />
             </div>
           ) : (
-            <div dangerouslySetInnerHTML={{ __html: loadedHtml }} />
+            <div dangerouslySetInnerHTML={{ __html: currentDetail?.html ?? '' }} />
           )}
         </div>
       </div>
