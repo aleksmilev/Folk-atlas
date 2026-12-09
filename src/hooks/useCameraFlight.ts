@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useRef, type RefObject } from 'react'
 import type { FolkMapApi } from '../components/FolkMap'
 import type { ViewBox } from '../map/camera'
 import { FLIGHT_DURATION_MS, FOCUS_VIEW_X, SEARCH_ZOOM, ZOOM_MIN } from '../map/constants'
@@ -19,9 +19,7 @@ export function useCameraFlight(mapApiRef: RefObject<FolkMapApi | null>) {
     }
   }, [])
 
-  useEffect(() => {
-    cancelFlightRef.current = cancelFlight
-  }, [cancelFlight])
+  cancelFlightRef.current = cancelFlight
 
   const focusRegion = useCallback(
     (id: string) => {
@@ -42,7 +40,7 @@ export function useCameraFlight(mapApiRef: RefObject<FolkMapApi | null>) {
       const [fullW, fullH] = api.fitSize(1)
       const targetZ = Math.max(
         ZOOM_MIN,
-        Math.min(SEARCH_ZOOM, fullW / (b.width * 1.15), fullH / (b.height * 1.15)),
+        Math.min(SEARCH_ZOOM, fullW / (b.width * 1.35), fullH / (b.height * 1.35)),
       )
       const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ? 0

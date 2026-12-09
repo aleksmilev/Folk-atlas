@@ -1,19 +1,29 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { SEARCH_DELAY, SEARCH_MIN } from '../map/constants'
 import { normalize, rankResults, type SearchItem } from '../map/searchIndex'
+import { searchTraditions, type TraditionSearchResult } from '../data/traditions'
 
 type RegionSearchProps = {
-  onChoose: (item: SearchItem) => void
+  onChooseRegion: (item: SearchItem) => void
+  onChooseTradition: (item: TraditionSearchResult) => void
   /** When a region is selected (search or map), clear the field. */
   selectedId?: string
 }
 
-export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
+type SearchOption =
+  | { kind: 'region'; item: SearchItem }
+  | { kind: 'tradition'; item: TraditionSearchResult }
+
+export function RegionSearch({
+  onChooseRegion,
+  onChooseTradition,
+  selectedId = '',
+}: RegionSearchProps) {
   const fieldRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const statusRef = useRef<HTMLSpanElement>(null)
   const [value, setValue] = useState('')
-  const [results, setResults] = useState<SearchItem[]>([])
+  const [results, setResults] = useState<SearchOption[]>([])
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const [status, setStatus] = useState('')
@@ -34,7 +44,7 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
     revisionRef.current++
   }, [])
 
-  const showSuggestions = useCallback((nextResults: SearchItem[], query: string) => {
+  const showSuggestions = useCallback((nextResults: SearchOption[], query: string) => {
     if (
       readyQueryRef.current !== query ||
       document.activeElement !== fieldRef.current ||
@@ -46,7 +56,13 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
     setActiveIndex(-1)
     fieldRef.current?.removeAttribute('aria-activedescendant')
     setOpen(true)
-    setStatus(nextResults.length ? `Намерени области: ${nextResults.length}` : 'Няма намерени области')
+    const regionCount = nextResults.filter((result) => result.kind === 'region').length
+    const traditionCount = nextResults.filter((result) => result.kind === 'tradition').length
+    setStatus(
+      nextResults.length
+        ? `Намерени области: ${regionCount}; традиции и събития: ${traditionCount}`
+        : 'Няма намерени области или традиции',
+    )
   }, [])
 
   const schedule = useCallback(
@@ -57,7 +73,8 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
       setResults([])
       setStatus('')
       const q = normalize(raw)
-      if (composingRef.current || [...q].length < SEARCH_MIN) return
+      const queryLength = [...q].length
+      if (composingRef.current || !queryLength) return
       const ticket = revisionRef.current
       timerRef.current = window.setTimeout(() => {
         timerRef.current = 0
@@ -68,9 +85,33 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
         ) {
           return
         }
-        const ranked = rankResults(q)
-        readyQueryRef.current = q
-        showSuggestions(ranked, q)
+        const regions =
+          queryLength < SEARCH_MIN
+            ? []
+            : rankResults(q).slice(0, 5).map((item) => ({ kind: 'region' as const, item }))
+        void searchTraditions(q)
+          .then((traditions) => {
+            if (
+              ticket !== revisionRef.current ||
+              normalize(fieldRef.current?.value ?? '') !== q ||
+              composingRef.current
+            ) {
+              return
+            }
+            const options: SearchOption[] = [
+              ...regions,
+              ...traditions.slice(0, 5).map((item) => ({ kind: 'tradition' as const, item })),
+            ]
+            readyQueryRef.current = q
+            showSuggestions(options, q)
+          })
+          .catch((error: unknown) => {
+            if (ticket !== revisionRef.current) return
+            console.error('Unable to search regional tradition data.', error)
+            setResults([])
+            setOpen(true)
+            setStatus('Търсенето на традиции не се зареди. Опитайте отново.')
+          })
       }, SEARCH_DELAY)
     },
     [cancelSearch, closeSuggestions, showSuggestions],
@@ -86,30 +127,23 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
     setValue('')
   }, [cancelSearch, closeSuggestions])
 
-  const [prevSelectedId, setPrevSelectedId] = useState(selectedId)
-
-  if (selectedId !== prevSelectedId) {
-    setPrevSelectedId(selectedId)
-    if (selectedId) {
-      setOpen(false)
-      setActiveIndex(-1)
-      setResults([])
-      setValue('')
-    }
-  }
-
   useEffect(() => {
     if (!selectedId) return
-    cancelSearch()
-    readyQueryRef.current = null
-    fieldRef.current?.removeAttribute('aria-activedescendant')
-  }, [selectedId, cancelSearch])
+    clearField()
+  }, [selectedId, clearField])
 
   const chooseRegion = (item: SearchItem) => {
     clearField()
     fieldRef.current?.blur()
     setStatus(`Избрана област: ${item.name}`)
-    onChoose(item)
+    onChooseRegion(item)
+  }
+
+  const chooseTradition = (item: TraditionSearchResult) => {
+    clearField()
+    fieldRef.current?.blur()
+    setStatus(`Намерена традиция: ${item.name}; области: ${item.regionCount}`)
+    onChooseTradition(item)
   }
 
   const setActive = (i: number) => {
@@ -125,7 +159,6 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
-      if (open) e.stopPropagation()
       cancelSearch()
       closeSuggestions()
       readyQueryRef.current = null
@@ -141,8 +174,13 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
       e.preventDefault()
     } else if (e.key === 'Enter') {
       e.preventDefault()
-      chooseRegion(results[activeIndex < 0 ? 0 : activeIndex])
+      chooseOption(results[activeIndex < 0 ? 0 : activeIndex])
     }
+  }
+
+  const chooseOption = (option: SearchOption) => {
+    if (option.kind === 'region') chooseRegion(option.item)
+    else chooseTradition(option.item)
   }
 
   return (
@@ -165,8 +203,8 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
           ref={fieldRef}
           id="region-search"
           type="text"
-          placeholder="Потърси област в България"
-          aria-label="Потърси област"
+          placeholder="Област, традиция или събитие"
+          aria-label="Търсене на област, традиция или събитие"
           role="combobox"
           aria-autocomplete="list"
           aria-controls="region-suggestions"
@@ -230,17 +268,17 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
         {open && !results.length ? (
           <div className="empty">Няма намерени области</div>
         ) : (
-          results.map((item, j) => (
+          results.map((result, j) => (
             <button
-              key={item.id}
+              key={`${result.kind}-${result.item.id}`}
               type="button"
               className="option"
-              id={`suggest-${item.id}`}
+              id={`suggest-${result.kind}-${result.item.id}`}
               role="option"
               aria-selected={j === activeIndex}
               tabIndex={-1}
               onPointerDown={(ev) => ev.preventDefault()}
-              onClick={() => chooseRegion(item)}
+              onClick={() => chooseOption(result)}
             >
               <svg
                 width="17"
@@ -255,8 +293,12 @@ export function RegionSearch({ onChoose, selectedId = '' }: RegionSearchProps) {
                 <circle cx="12" cy="10" r="2.5" />
               </svg>
               <span className="result-copy">
-                <span>{item.name}</span>
-                <span className="result-subtitle">Област · България</span>
+                <span>{result.kind === 'region' ? result.item.name : result.item.name}</span>
+                <span className="result-subtitle">
+                  {result.kind === 'region'
+                    ? 'Област · България'
+                    : `${result.item.regionCount} области · ${result.item.variants.length} варианта`}
+                </span>
               </span>
               <svg
                 className="result-arrow"

@@ -11,9 +11,12 @@ export type RegionCategoryInput = {
   sources: Array<{ label: string; url: string }>
 }
 
-export type RegionDataset = Record<EthnoCategoryKey, { html: string }>
+export type RegionDataset = Record<
+  EthnoCategoryKey,
+  { html: string; content?: RegionCategoryInput }
+>
 
-function renderCategory(c: RegionCategoryInput): { html: string } {
+function renderCategory(c: RegionCategoryInput): { html: string; content: RegionCategoryInput } {
   const tagsHtml = c.tags.map((t) => `<span class="ethno-tag">${t}</span>`).join('')
   const figureHtml = c.figure
     ? `<figure class="ethno-figure"><img src="${c.figure.src}" alt="${c.figure.alt}" loading="lazy" decoding="async"><figcaption>${c.figure.caption}</figcaption></figure>`
@@ -30,6 +33,7 @@ function renderCategory(c: RegionCategoryInput): { html: string } {
     .join(', ')
 
   return {
+    content: c,
     html: `
       <div class="ethno-loaded-body">
         <h4>${c.heading}</h4>
