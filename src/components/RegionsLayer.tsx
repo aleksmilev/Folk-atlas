@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { rows } from '../data/provinces'
 
 type RegionsLayerProps = {
@@ -5,7 +6,12 @@ type RegionsLayerProps = {
   hoveredId: string | null
 }
 
-export function RegionPaths({ selectedId, hoveredId }: RegionsLayerProps) {
+export const RegionPaths = memo(function RegionPaths({
+  selectedId,
+  hoveredId,
+}: RegionsLayerProps) {
+  const activeRow = selectedId ? rows.find(([id]) => id === selectedId) : undefined
+
   return (
     <>
       {rows.map(([id, name, , , fill, d]) => {
@@ -27,11 +33,22 @@ export function RegionPaths({ selectedId, hoveredId }: RegionsLayerProps) {
           />
         )
       })}
+      {activeRow && (
+        <path
+          d={activeRow[5]}
+          className="region-active-top"
+          pointerEvents="none"
+        />
+      )}
     </>
   )
-}
+})
 
-export function RegionLabels({ selectedId }: { selectedId: string }) {
+export const RegionLabels = memo(function RegionLabels({
+  selectedId,
+}: {
+  selectedId: string
+}) {
   return (
     <>
       {rows.map(([id, name, x, y]) => (
@@ -47,4 +64,4 @@ export function RegionLabels({ selectedId }: { selectedId: string }) {
       ))}
     </>
   )
-}
+})
