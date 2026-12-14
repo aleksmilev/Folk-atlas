@@ -17,6 +17,7 @@ type ActiveDetail = {
   category: EthnoCategory
   loading: boolean
   html: string
+  error: string | null
 }
 
 export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) {
@@ -32,12 +33,10 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
 
   const displayRegion = regionName?.trim() || 'Монтана'
 
-  // Mount panel immediately when opening so CSS fade/slide transition can run.
   if (open && !rendered) {
     setRendered(true)
   }
 
-  // Derive active detail so closing the panel or switching province resets cleanly.
   const currentDetail = open && detail?.region === displayRegion ? detail : null
 
   const clearTimers = useCallback(() => {
@@ -92,8 +91,7 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
   }, [open, currentDetail, closeCategory, onExitRegion])
 
   const onTransitionEnd = (e: TransitionEvent<HTMLElement>) => {
-    if (e.target !== e.currentTarget) return
-    if (e.propertyName !== 'opacity') return
+    if (e.target !== e.currentTarget || e.propertyName !== 'opacity') return
     if (!open) {
       setRendered(false)
       setDetail(null)
@@ -105,11 +103,8 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
     const ticket = requestIdRef.current
     const firstRect = cardEl.getBoundingClientRect()
 
-    setDetail({ region: displayRegion, category, loading: true, html: '' })
-
-    if (contentAreaRef.current) {
-      contentAreaRef.current.scrollTop = 0
-    }
+    setDetail({ region: displayRegion, category, loading: true, html: '', error: null })
+    if (contentAreaRef.current) contentAreaRef.current.scrollTop = 0
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -127,7 +122,6 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
 
         header.style.transition = 'none'
         header.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`
-
         flipFrameRef.current = requestAnimationFrame(() => {
           header.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
           header.style.transform = 'translate(0, 0) scale(1, 1)'
@@ -137,16 +131,24 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
 
     const htmlPromise = loadCategoryHTML(displayRegion, category.key, category.title)
     const minDelayMs = prefersReducedMotion ? 0 : 450
-
     loadTimerRef.current = window.setTimeout(() => {
       loadTimerRef.current = null
-      void htmlPromise.then((html) => {
-        if (ticket !== requestIdRef.current) return
-        setDetail({ region: displayRegion, category, loading: false, html })
-        if (contentAreaRef.current) {
-          contentAreaRef.current.scrollTop = 0
-        }
-      })
+      void htmlPromise
+        .then((html) => {
+          if (ticket !== requestIdRef.current) return
+          setDetail({ region: displayRegion, category, loading: false, html, error: null })
+          if (contentAreaRef.current) contentAreaRef.current.scrollTop = 0
+        })
+        .catch((error: unknown) => {
+          if (ticket !== requestIdRef.current) return
+          setDetail({
+            region: displayRegion,
+            category,
+            loading: false,
+            html: '',
+            error: error instanceof Error ? error.message : String(error),
+          })
+        })
     }, minDelayMs)
   }
 
@@ -219,6 +221,15 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
             <h3 className="ethno-active-title">{currentDetail?.category.title ?? ''}</h3>
             <div className="ethno-active-subtitle">Област {displayRegion}</div>
           </div>
+          <button
+            type="button"
+            className="ethno-close-btn"
+            title="Към картата"
+            aria-label="Обратно към картата"
+            onClick={onExitRegion}
+          >
+            ✕
+          </button>
         </div>
 
         <div className="ethno-content-area" ref={contentAreaRef}>
@@ -231,6 +242,10 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
               <div className="ethno-skeleton short" />
               <div className="ethno-skeleton" />
             </div>
+          ) : currentDetail?.error ? (
+            <p className="ethno-load-error" role="alert">
+              Информацията не можа да се зареди: {currentDetail.error}
+            </p>
           ) : (
             <div dangerouslySetInnerHTML={{ __html: currentDetail?.html ?? '' }} />
           )}

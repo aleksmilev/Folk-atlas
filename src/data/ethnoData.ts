@@ -78,6 +78,34 @@ const chunkLoaders: Record<RegionChunkKey, () => Promise<Record<string, RegionDa
 
 const chunkCache = new Map<RegionChunkKey, Promise<Record<string, RegionDataset>>>()
 let dialectModulePromise: Promise<typeof import('./dialectDictionary')> | null = null
+let allRegionDataPromise: Promise<Record<string, RegionDataset>> | null = null
+
+/** Loads every available regional chunk for cross-region tradition search. */
+export function loadAllRegionData(): Promise<Record<string, RegionDataset>> {
+  if (!allRegionDataPromise) {
+    allRegionDataPromise = Promise.all(
+      Object.entries(chunkLoaders).map(async ([key, load]) => {
+        const chunkKey = key as RegionChunkKey
+        let promise = chunkCache.get(chunkKey)
+        if (!promise) {
+          promise = load()
+          chunkCache.set(chunkKey, promise)
+        }
+        try {
+          return await promise
+        } catch (error) {
+          chunkCache.delete(chunkKey)
+          throw error
+        }
+      }),
+    ).then((chunks) => Object.assign({}, ...chunks))
+    allRegionDataPromise = allRegionDataPromise.catch((error: unknown) => {
+      allRegionDataPromise = null
+      throw error
+    })
+  }
+  return allRegionDataPromise
+}
 
 const CATEGORY_ARCHIVES: Partial<Record<EthnoCategoryKey, { label: string; url: string }>> = {
   music: {

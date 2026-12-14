@@ -1,4 +1,3 @@
-import { memo } from 'react'
 import {
   coastBorderPath,
   contextRect,
@@ -8,7 +7,7 @@ import {
   neighborLabels,
 } from '../data/mapContext'
 
-export const MapContext = memo(function MapContext() {
+export function MapContext() {
   return (
     <g id="context" pointerEvents="none">
       <rect
@@ -36,4 +35,4 @@ export const MapContext = memo(function MapContext() {
       ))}
     </g>
   )
-})
+}
