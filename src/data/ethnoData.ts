@@ -308,8 +308,9 @@ export async function loadCategoryHTML(
     const dataset = await promise
     const item = dataset[region]?.[categoryKey]
     if (item) {
-      // Prefer the in-memory region cache so the <img> does not hit /media again.
-      await ensureRegionImages(region, dataset[region]!)
+      // Warm the region image cache in the background; never block opening on it.
+      // rewriteHtmlWithCachedImages uses whatever is already ready.
+      void ensureRegionImages(region, dataset[region]!)
 
       let html = item.html
 
