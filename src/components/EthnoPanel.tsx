@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type TransitionEvent } from 'react'
 import {
   ETHNO_CATEGORIES,
+  clearRegionImageCache,
   loadCategoryHTML,
   prefetchRegionData,
   type EthnoCategory,
@@ -66,8 +67,11 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
       return () => {
         cancelAnimationFrame(outer)
         cancelAnimationFrame(inner)
+        // Leaving this region (switch or close) drops its held image blobs.
+        clearRegionImageCache()
       }
     }
+    clearRegionImageCache()
     const frame = requestAnimationFrame(() => setVisible(false))
     clearTimers()
     return () => cancelAnimationFrame(frame)
