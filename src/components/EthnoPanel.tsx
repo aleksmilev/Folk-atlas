@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type TransitionEvent } from 'react'
 import {
   ETHNO_CATEGORIES,
+  clearRegionImageCache,
   loadCategoryHTML,
   prefetchRegionData,
   type EthnoCategory,
@@ -27,7 +28,6 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
 
   const stickyHeaderRef = useRef<HTMLDivElement>(null)
   const contentAreaRef = useRef<HTMLDivElement>(null)
-  const loadTimerRef = useRef<number | null>(null)
   const flipFrameRef = useRef<number | null>(null)
   const requestIdRef = useRef(0)
 
@@ -39,12 +39,8 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
 
   const currentDetail = open && detail?.region === displayRegion ? detail : null
 
-  const clearTimers = useCallback(() => {
+  const clearPending = useCallback(() => {
     requestIdRef.current += 1
-    if (loadTimerRef.current !== null) {
-      window.clearTimeout(loadTimerRef.current)
-      loadTimerRef.current = null
-    }
     if (flipFrameRef.current !== null) {
       cancelAnimationFrame(flipFrameRef.current)
       flipFrameRef.current = null
@@ -52,9 +48,9 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
   }, [])
 
   const closeCategory = useCallback(() => {
-    clearTimers()
+    clearPending()
     setDetail(null)
-  }, [clearTimers])
+  }, [clearPending])
 
   useEffect(() => {
     if (open) {
@@ -66,14 +62,17 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
       return () => {
         cancelAnimationFrame(outer)
         cancelAnimationFrame(inner)
+        // Leaving this region (switch or close) drops its held image blobs.
+        clearRegionImageCache()
       }
     }
+    clearRegionImageCache()
     const frame = requestAnimationFrame(() => setVisible(false))
-    clearTimers()
+    clearPending()
     return () => cancelAnimationFrame(frame)
-  }, [open, displayRegion, clearTimers])
+  }, [open, displayRegion, clearPending])
 
-  useEffect(() => clearTimers, [clearTimers])
+  useEffect(() => clearPending, [clearPending])
 
   useEffect(() => {
     if (!open) return
@@ -99,7 +98,7 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
   }
 
   const openCategory = (category: EthnoCategory, cardEl: HTMLElement) => {
-    clearTimers()
+    clearPending()
     const ticket = requestIdRef.current
     const firstRect = cardEl.getBoundingClientRect()
 
@@ -108,6 +107,7 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+    // FLIP header morph runs independently of content readiness.
     if (!prefersReducedMotion) {
       flipFrameRef.current = requestAnimationFrame(() => {
         const header = stickyHeaderRef.current
@@ -129,27 +129,22 @@ export function EthnoPanel({ open, regionName, onExitRegion }: EthnoPanelProps) 
       })
     }
 
-    const htmlPromise = loadCategoryHTML(displayRegion, category.key, category.title)
-    const minDelayMs = prefersReducedMotion ? 0 : 450
-    loadTimerRef.current = window.setTimeout(() => {
-      loadTimerRef.current = null
-      void htmlPromise
-        .then((html) => {
-          if (ticket !== requestIdRef.current) return
-          setDetail({ region: displayRegion, category, loading: false, html, error: null })
-          if (contentAreaRef.current) contentAreaRef.current.scrollTop = 0
+    void loadCategoryHTML(displayRegion, category.key, category.title)
+      .then((html) => {
+        if (ticket !== requestIdRef.current) return
+        setDetail({ region: displayRegion, category, loading: false, html, error: null })
+        if (contentAreaRef.current) contentAreaRef.current.scrollTop = 0
+      })
+      .catch((error: unknown) => {
+        if (ticket !== requestIdRef.current) return
+        setDetail({
+          region: displayRegion,
+          category,
+          loading: false,
+          html: '',
+          error: error instanceof Error ? error.message : String(error),
         })
-        .catch((error: unknown) => {
-          if (ticket !== requestIdRef.current) return
-          setDetail({
-            region: displayRegion,
-            category,
-            loading: false,
-            html: '',
-            error: error instanceof Error ? error.message : String(error),
-          })
-        })
-    }, minDelayMs)
+      })
   }
 
   if (!rendered) return null
