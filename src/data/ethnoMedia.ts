@@ -57,7 +57,7 @@ export const MEDIA = {
   patatnik: '/media/patatnik.jpg',
   shopskaSalad: '/media/shopskaSalad.jpg',
   tarator: '/media/tarator.jpg',
-  zelnik: '/media/zelnik.jpg',
+  musselsALaBurgas: '/media/musselsALaBurgas.jpg',
   paintedEasterEggs: '/media/paintedEasterEggs.jpg',
 
   // Folk Costumes
@@ -74,9 +74,13 @@ export const MEDIA = {
   kazanlakCostume: '/media/kazanlakCostume.jpg',
   shopskaNosiya: '/media/shopskaNosiya.jpg',
 
+  // Dances (region-specific)
+  shopskoFolkDance: '/media/shopskoFolkDance.jpg',
+
   // Crafts, Museums & Landmarks
   chiprovtsiCarpets: '/media/chiprovtsiCarpets.jpg',
   bulgarianPottery: '/media/bulgarianPottery.jpg',
+  belogradchikGoldBrooch: '/media/belogradchikGoldBrooch.jpg',
   troyanCeramics: '/media/troyanCeramics.jpg',
   etarComplex: '/media/etarComplex.jpg',
   bozhentsi: '/media/bozhentsi.jpg',
