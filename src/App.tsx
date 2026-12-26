@@ -5,6 +5,7 @@ import { RegionLabels, RegionPaths } from './components/RegionsLayer'
 import { RegionSearch } from './components/RegionSearch'
 import { TraditionPanel } from './components/TraditionPanel'
 import { useCameraFlight } from './hooks/useCameraFlight'
+import { useIsMobile } from './hooks/useIsMobile'
 import { useRegionHover } from './hooks/useRegionHover'
 import { searchIndex, type SearchItem } from './map/searchIndex'
 import type { TraditionSearchResult } from './data/traditions'
@@ -19,6 +20,7 @@ export default function App() {
   const { cancelFlightRef, focusRegion, restoreCamera, forgetCamera } =
     useCameraFlight(mapApiRef)
   const panelOpen = Boolean(selectedId || activeTradition)
+  const isMobile = useIsMobile()
 
   const selectedName = useMemo(
     () => searchIndex.find((item) => item.id === selectedId)?.name,
@@ -132,7 +134,8 @@ export default function App() {
         onPointerMoveIdle={onPointerMoveIdle}
         onPointerLeaveMap={hide}
         onRegionSelect={onMapRegionSelect}
-        dismissOnNavigate={panelOpen}
+        // On phones the sheet leaves the map visible, so panning must not close it.
+        dismissOnNavigate={panelOpen && !isMobile}
         onDismissGesture={dismissPanel}
         onReset={onMapReset}
         regions={

@@ -81,4 +81,12 @@ export const SEARCH_ZOOM = 2.7
 export const FLIGHT_DURATION_MS = 1100
 /** Horizontal placement of the focused region in the view (0 = left edge, 0.5 = center). */
 export const FOCUS_VIEW_X = 0.28
+/** Keep in sync with the `max-width: 720px` panel/search media queries in map.css. */
+export const MOBILE_QUERY = '(max-width: 720px)'
+/**
+ * Mobile bottom sheet: the region is centred in the strip of map between the search bar
+ * and the sheet. Vertical centre / height of that strip as a fraction of the viewport.
+ */
+export const FOCUS_VIEW_Y_MOBILE = 0.3
+export const FOCUS_VIEW_H_MOBILE = 0.36
 export const ALLOW = 0.1

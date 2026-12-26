@@ -7,7 +7,15 @@ import {
   snapshotOf,
   type CameraSnapshot,
 } from '../map/cameraMemory'
-import { FLIGHT_DURATION_MS, FOCUS_VIEW_X, SEARCH_ZOOM, ZOOM_MIN } from '../map/constants'
+import {
+  FLIGHT_DURATION_MS,
+  FOCUS_VIEW_H_MOBILE,
+  FOCUS_VIEW_X,
+  FOCUS_VIEW_Y_MOBILE,
+  MOBILE_QUERY,
+  SEARCH_ZOOM,
+  ZOOM_MIN,
+} from '../map/constants'
 
 /** Smootherstep — gentler ease-in/out than classic smoothstep. */
 function ease(t: number) {
@@ -84,15 +92,20 @@ export function useCameraFlight(mapApiRef: RefObject<FolkMapApi | null>) {
       const b = region.getBBox()
       const tx = b.x + b.width / 2
       const ty = b.y + b.height / 2
+      // Phones show the panel as a bottom sheet: centre the region in the strip of map
+      // above it. Otherwise keep it left of centre for the right-side panel.
+      const mobile = window.matchMedia(MOBILE_QUERY).matches
       const [fullW, fullH] = api.fitSize(1)
+      const availH = mobile ? fullH * FOCUS_VIEW_H_MOBILE : fullH
       const targetZ = Math.max(
         ZOOM_MIN,
-        Math.min(SEARCH_ZOOM, fullW / (b.width * 1.35), fullH / (b.height * 1.35)),
+        Math.min(SEARCH_ZOOM, fullW / (b.width * 1.35), availH / (b.height * 1.35)),
       )
       flyTo(api, targetZ, (frameZ) => {
-        const [w] = api.fitSize(frameZ)
-        // Keep the region left of center so the right-side info panel has room.
-        return { z: targetZ, cx: tx + w * (0.5 - FOCUS_VIEW_X), cy: ty }
+        const [w, h] = api.fitSize(frameZ)
+        return mobile
+          ? { z: targetZ, cx: tx, cy: ty + h * (0.5 - FOCUS_VIEW_Y_MOBILE) }
+          : { z: targetZ, cx: tx + w * (0.5 - FOCUS_VIEW_X), cy: ty }
       })
     },
     [cancelFlight, flyTo, mapApiRef],
