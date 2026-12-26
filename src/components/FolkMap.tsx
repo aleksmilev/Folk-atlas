@@ -44,8 +44,16 @@ type FolkMapProps = {
   onPointerMoveIdle?: (e: ReactPointerEvent<SVGSVGElement>) => void
   onPointerLeaveMap?: () => void
   onRegionSelect?: (id: string) => void
-  /** Fired on user pan/zoom/reset — not during programmatic camera flights. */
+  /** Fired on user pan/zoom — not during programmatic camera flights. */
   onUserNavigate?: () => void
+  /**
+   * While true, the first pan/zoom gesture is consumed as a dismiss: it calls
+   * `onDismissGesture` instead of moving the camera, so the caller can fly it back.
+   */
+  dismissOnNavigate?: boolean
+  onDismissGesture?: () => void
+  /** Fired after a hard reset to the home view (reset button / Home key). */
+  onReset?: () => void
   mapApiRef?: MutableRefObject<FolkMapApi | null>
 }
 
@@ -61,6 +69,9 @@ export function FolkMap({
   onPointerLeaveMap,
   onRegionSelect,
   onUserNavigate,
+  dismissOnNavigate,
+  onDismissGesture,
+  onReset,
   mapApiRef,
 }: FolkMapProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -72,6 +83,16 @@ export function FolkMap({
   const movedRef = useRef(false)
   const clickRegionRef = useRef<string | null>(null)
   const [dragging, setDragging] = useState(false)
+  // Props read from event handlers via refs so a re-render can't leave them stale.
+  const dismissOnNavigateRef = useRef(dismissOnNavigate)
+  const onDismissGestureRef = useRef(onDismissGesture)
+  useEffect(() => {
+    dismissOnNavigateRef.current = dismissOnNavigate
+    onDismissGestureRef.current = onDismissGesture
+  }, [dismissOnNavigate, onDismissGesture])
+  /** True from the dismiss gesture until it ends: the rest of it must not move the camera. */
+  const swallowRef = useRef(false)
+  const swallowTimerRef = useRef(0)
 
   const cancelFlight = useCallback(() => {
     cancelFlightRef?.current?.()
@@ -103,29 +124,58 @@ export function FolkMap({
     onPointerLeaveMap?.()
   }, [onPointerLeaveMap])
 
+  /**
+   * Call at the start of any user navigation. Returns true when the gesture was
+   * swallowed (panel dismissed, or the tail of a gesture that dismissed it) and the
+   * caller must not move the camera.
+   */
+  const tryDismiss = useCallback((): boolean => {
+    // Wheel/key bursts have no pointer-up to end them: clear after a quiet moment.
+    const armTimer = () => {
+      window.clearTimeout(swallowTimerRef.current)
+      if (!ptsRef.current.size) {
+        swallowTimerRef.current = window.setTimeout(() => {
+          swallowRef.current = false
+        }, 150)
+      }
+    }
+    if (swallowRef.current) {
+      armTimer()
+      return true
+    }
+    if (dismissOnNavigateRef.current) {
+      swallowRef.current = true
+      armTimer()
+      onDismissGestureRef.current?.()
+      return true
+    }
+    onUserNavigate?.()
+    return false
+  }, [onUserNavigate])
+
   const zoomAt = useCallback(
     (factor: number, worldX: number, worldY: number) => {
       hide()
+      if (tryDismiss()) return
       cancelFlight()
-      onUserNavigate?.()
       const next = applyZoom(cRef.current, zRef.current, factor, worldX, worldY)
       cRef.current = next.viewBox
       zRef.current = next.zoom
       draw()
     },
-    [cancelFlight, draw, hide, onUserNavigate],
+    [cancelFlight, draw, hide, tryDismiss],
   )
 
   const reset = useCallback(() => {
     hide()
     cancelFlight()
-    onUserNavigate?.()
     const svg = svgRef.current
     const home = homeViewBox(svg?.clientWidth ?? 1, svg?.clientHeight ?? 1)
     zRef.current = home.zoom
     cRef.current = home.viewBox
     draw()
-  }, [cancelFlight, draw, hide, onUserNavigate])
+    onReset?.()
+  }, [cancelFlight, draw, hide, onReset])
 
   useEffect(() => {
     const api: FolkMapApi = {
@@ -191,7 +241,8 @@ export function FolkMap({
 
   const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
-    cancelFlight()
+    // Don't cancel the restore flight a dismiss gesture just started.
+    if (!swallowRef.current) cancelFlight()
     if (!ptsRef.current.size) {
       movedRef.current = false
       // Capture region under the pointer now; pointer capture retargets later events to the SVG.
@@ -208,7 +259,7 @@ export function FolkMap({
     setDragging(true)
     hide()
     if (ptsRef.current.size === 2) {
-      if (!movedRef.current) onUserNavigate?.()
+      if (!movedRef.current) tryDismiss()
       movedRef.current = true
       pinchRef.current = pair()
       clickRegionRef.current = null
@@ -226,7 +277,9 @@ export function FolkMap({
     if (ptsRef.current.size === 2) {
       const n = pair()
       const pinch = pinchRef.current
-      if (pinch && pinch.d && n.d) {
+      if (swallowRef.current) {
+        pinchRef.current = n
+      } else if (pinch && pinch.d && n.d) {
         const a = world(pinch.x, pinch.y)
         const b = world(n.x, n.y)
         cRef.current[0] += a.x - b.x
@@ -238,9 +291,10 @@ export function FolkMap({
       movedRef.current = true
     } else if (ptsRef.current.size === 1) {
       if (Math.hypot(now.x - now.sx, now.y - now.sy) > 3) {
-        if (!movedRef.current) onUserNavigate?.()
+        if (!movedRef.current) tryDismiss()
         movedRef.current = true
       }
+      if (swallowRef.current) return
       const a = world(old.x, old.y)
       const b = world(now.x, now.y)
       cRef.current[0] += a.x - b.x
@@ -254,6 +308,7 @@ export function FolkMap({
     pinchRef.current = null
     if (ptsRef.current.size) return
     setDragging(false)
+    swallowRef.current = false
     const id = clickRegionRef.current
     clickRegionRef.current = null
     if (!movedRef.current && id) onRegionSelect?.(id)
@@ -261,25 +316,22 @@ export function FolkMap({
 
   const onKeyDown = (e: ReactKeyboardEvent<SVGSVGElement>) => {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', 'Home'].includes(e.key)) {
-      cancelFlight()
+      // Don't cancel the restore flight a dismiss gesture just started.
+      if (!swallowRef.current) cancelFlight()
     }
     const s = 100 / zRef.current
     switch (e.key) {
       case 'ArrowLeft':
-        onUserNavigate?.()
-        cRef.current[0] -= s
+        if (!tryDismiss()) cRef.current[0] -= s
         break
       case 'ArrowRight':
-        onUserNavigate?.()
-        cRef.current[0] += s
+        if (!tryDismiss()) cRef.current[0] += s
         break
       case 'ArrowUp':
-        onUserNavigate?.()
-        cRef.current[1] -= s
+        if (!tryDismiss()) cRef.current[1] -= s
         break
       case 'ArrowDown':
-        onUserNavigate?.()
-        cRef.current[1] += s
+        if (!tryDismiss()) cRef.current[1] += s
         break
       case '+':
       case '=':
@@ -296,7 +348,8 @@ export function FolkMap({
     }
     e.preventDefault()
     hide()
-    draw()
+    // A swallowed key must not redraw (and clamp) over the restore flight.
+    if (!swallowRef.current) draw()
   }
 
   const onDblClick = (e: ReactMouseEvent<SVGSVGElement>) => {
