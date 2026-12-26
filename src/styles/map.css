@@ -21,7 +21,7 @@ html[data-ethno-open] .search{left:calc((100% - min(45vw,calc(100vw - 100px)) - 
 .suggestions .option:hover .result-arrow,.suggestions .option[aria-selected=true] .result-arrow{background:transparent;color:var(--search-accent)}
 .suggestions .empty{padding:18px 15px;color:var(--search-muted);font-size:14px}
 .searchstatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:600px){.search{width:calc(100% - 132px);top:20px}.searchbox{height:52px;border-radius:26px;padding:0 10px 0 13px;gap:9px}.searchbox input{font-size:15px}.searchbox>svg{width:20px;height:20px}.searchbox button{width:29px;height:29px}.suggestions{border-radius:19px;padding:5px}.suggestions .option{padding:9px;gap:8px;font-size:14px;min-height:56px}.suggestions .option>svg{width:32px;height:32px;padding:7px}.suggestions .option .result-arrow{width:14px;height:14px;padding:0}.suggestions .result-subtitle{font-size:11px}}
+@media(max-width:720px){.search,html[data-ethno-open] .search{left:50%;width:calc(100% - 132px);top:20px}.searchbox{height:52px;border-radius:26px;padding:0 6px 0 13px;gap:9px}.searchbox input{font-size:16px}.searchbox>svg{width:20px;height:20px}.searchbox button{width:40px;height:40px}.suggestions{border-radius:19px;padding:5px;max-height:min(350px,calc(100dvh - 110px))}.suggestions .option{padding:9px;gap:8px;font-size:14px;min-height:56px}.suggestions .option>svg{width:32px;height:32px;padding:7px}.suggestions .option .result-arrow{width:14px;height:14px;padding:0}.suggestions .result-subtitle{font-size:11px}.controls{right:10px}.controls button{width:44px;height:44px}html,body{overscroll-behavior:none}}
 @media(prefers-reduced-motion:reduce){.region,.searchbox,.suggestions .option{transition:none}}
 
 #ethno-panel {
@@ -226,12 +226,12 @@ html[data-ethno-open] .search{left:calc((100% - min(45vw,calc(100vw - 100px)) - 
   min-width: 0;
 }
 
-.ethno-sticky-header .ethno-close-btn {
+#ethno-panel .ethno-sticky-header .ethno-close-btn {
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
 }
 
-.ethno-sticky-header .ethno-close-btn:hover {
+#ethno-panel .ethno-sticky-header .ethno-close-btn:hover {
   background: rgba(255, 255, 255, 0.32);
 }
 
@@ -433,20 +433,45 @@ html[data-ethno-open] .search{left:calc((100% - min(45vw,calc(100vw - 100px)) - 
     right: 12px;
     left: 12px;
     top: auto;
-    bottom: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
     width: auto;
     min-width: 0;
     max-width: none;
-    height: min(42vh, 360px);
+    height: min(52dvh, 460px);
     border-radius: 18px;
     translate: 0 18px;
   }
 
   #ethno-panel.is-open { translate: 0; }
-  .ethno-menu { padding: 14px 16px 20px; }
-  .ethno-region-bar,
-  .ethno-sticky-header { padding-right: 16px; padding-left: 16px; }
-  .ethno-content-area { padding: 20px 16px 28px; }
+  .ethno-region-bar { padding: 12px 16px 10px; }
+  .ethno-region-name { font-size: 19px; }
+  .ethno-menu { gap: 8px; padding: 12px 16px 16px; }
+  #ethno-panel .ethno-card { padding: 12px 16px; }
+  .ethno-sticky-header { gap: 10px; padding: 12px 16px; }
+  .ethno-active-title { font-size: 18px; }
+  .ethno-content-area { padding: 16px 16px 28px; }
+  #ethno-panel .ethno-close-btn,
+  #ethno-panel .ethno-back-btn,
+  #ethno-panel .tradition-back-button {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .ethno-menu,
+  .ethno-content-area,
+  .tradition-comparison-content { overscroll-behavior: contain; }
+}
+
+@media (hover: none) {
+  #ethno-panel .ethno-card:hover {
+    transform: none;
+    border-color: rgba(35, 92, 61, 0.16);
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(18, 48, 32, 0.05);
+  }
+  #ethno-panel .ethno-card:hover .ethno-card-arrow { transform: none; }
+  #ethno-panel .ethno-close-btn:hover,
+  #ethno-panel .ethno-back-btn:hover { transform: none; }
 }
 
 .tradition-panel {
@@ -696,7 +721,7 @@ html[data-ethno-open] .search{left:calc((100% - min(45vw,calc(100vw - 100px)) - 
   opacity: 0.62;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .tradition-comparison-content {
     padding: 14px 16px 24px;
   }
