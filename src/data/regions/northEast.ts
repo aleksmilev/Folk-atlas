@@ -748,8 +748,8 @@ export const northEastRegions: Record<string, RegionDataset> = {
       tags: ['Мисионис', 'Крумово кале', 'Славейково училище', 'Боаза'],
       figure: {
         src: MEDIA.targovishteView,
-        alt: 'Област Търговище',
-        caption: '<strong>Фиг. 1.</strong> Изглед от Търговище — града на стария Ескиджумайски панаир и Славейковото училище.',
+        alt: 'Паметник на хан Крум при Мисионис',
+        caption: '<strong>Фиг. 1.</strong> Паметникът на хан Крум при средновековния град Мисионис (Крумово кале) над Търговище.',
       },
       bullets: [
         { title: '<a href="https://bg.wikipedia.org/wiki/%D0%9C%D0%B8%D1%81%D0%B8%D0%BE%D0%BD%D0%B8%D1%81" target="_blank" rel="noopener noreferrer">Крепостта „Мисионис“ (Крумово кале)</a> и <a href="https://bg.wikipedia.org/wiki/%D0%9A%D0%BE%D0%B2%D0%B0%D1%87%D0%B5%D0%B2%D1%81%D0%BA%D0%BE_%D0%BA%D0%B0%D0%BB%D0%B5" target="_blank" rel="noopener noreferrer">Ковачевско кале край Попово</a>', text: 'Древни римски и български крепости, защитавали пътя към старите столици Плиска и Преслав.' },
