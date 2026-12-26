@@ -16,7 +16,8 @@ export default function App() {
   const [activeTradition, setActiveTradition] = useState<TraditionSearchResult | null>(null)
   const { hoveredId, tipText, tipVisible, tipStyle, hide, onPointerMoveIdle } =
     useRegionHover(mapApiRef)
-  const { cancelFlightRef, focusRegion } = useCameraFlight(mapApiRef)
+  const { cancelFlightRef, focusRegion, restoreCamera, forgetCamera } =
+    useCameraFlight(mapApiRef)
   const panelOpen = Boolean(selectedId || activeTradition)
 
   const selectedName = useMemo(
@@ -39,18 +40,26 @@ export default function App() {
     [focusRegion],
   )
 
-  const clearSelection = useCallback(() => {
-    setSelectedId('')
-  }, [])
-
   const backToTraditionResults = useCallback(() => {
     setSelectedId('')
   }, [])
 
-  const exitRegion = useCallback(() => {
+  /**
+   * Every way of closing the region/tradition panel (close button, Esc, moving the map)
+   * ends here: close, then fly back to the camera from before the panel was opened.
+   */
+  const dismissPanel = useCallback(() => {
+    setActiveTradition(null)
     setSelectedId('')
-    mapApiRef.current?.reset()
-  }, [])
+    restoreCamera()
+  }, [restoreCamera])
+
+  /** Hard reset to the home view (Home key / reset button): close and forget the saved camera. */
+  const onMapReset = useCallback(() => {
+    forgetCamera()
+    setActiveTradition(null)
+    setSelectedId('')
+  }, [forgetCamera])
 
   const onChoose = useCallback(
     (item: SearchItem) => {
@@ -105,12 +114,6 @@ export default function App() {
     [focusRegion],
   )
 
-  const closeTradition = useCallback(() => {
-    setActiveTradition(null)
-    setSelectedId('')
-    mapApiRef.current?.reset()
-  }, [])
-
   return (
     <>
       <FolkMap
@@ -129,7 +132,9 @@ export default function App() {
         onPointerMoveIdle={onPointerMoveIdle}
         onPointerLeaveMap={hide}
         onRegionSelect={onMapRegionSelect}
-        onUserNavigate={clearSelection}
+        dismissOnNavigate={panelOpen}
+        onDismissGesture={dismissPanel}
+        onReset={onMapReset}
         regions={
           <RegionPaths
             selectedId={selectedId}
@@ -152,10 +157,10 @@ export default function App() {
           selectedRegionId={selectedId}
           onSelectRegion={onChooseVariantRegion}
           onBackToResults={backToTraditionResults}
-          onClose={closeTradition}
+          onClose={dismissPanel}
         />
       ) : (
-        <EthnoPanel open={Boolean(selectedId)} regionName={selectedName} onExitRegion={exitRegion} />
+        <EthnoPanel open={Boolean(selectedId)} regionName={selectedName} onExitRegion={dismissPanel} />
       )}
     </>
   )
