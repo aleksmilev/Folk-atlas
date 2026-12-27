@@ -22,7 +22,7 @@ export const fogImage = {
   y: -3000,
   width: 10400,
   height: 7550,
-  href: '/fog.png',
+  href: `${import.meta.env.BASE_URL}fog.png`,
   preserveAspectRatio: 'none',
 } as const
 
