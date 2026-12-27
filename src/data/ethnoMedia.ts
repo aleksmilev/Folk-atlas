@@ -1,6 +1,6 @@
 /** Local mirrors of Wikimedia Commons images (width≈800), served from /public/media. */
 
-export const MEDIA = {
+const RAW_MEDIA = {
   // Musicians & Ensembles
   valyaBalkanska: '/media/valyaBalkanska.jpg',
   theodosiiSpasov: '/media/theodosiiSpasov.jpg',
@@ -123,3 +123,10 @@ export const MEDIA = {
   klisurski: '/media/klisurski.jpg',
   chiprovskiMonastery: '/media/chiprovskiMonastery.jpg',
 } as const
+
+/** Prefix with Vite's base so images resolve when hosted under a sub-path (e.g. GitHub Pages). */
+const BASE = import.meta.env.BASE_URL
+
+export const MEDIA = Object.fromEntries(
+  Object.entries(RAW_MEDIA).map(([key, path]) => [key, `${BASE}${path.slice(1)}`]),
+) as { readonly [K in keyof typeof RAW_MEDIA]: string }
